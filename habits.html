@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choose small, kind-to-yourself routines and keep track of the habits you tried today.">
+  <title>Gentle habits | Better Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">☼</span><span>Better Days<small>Find your light</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="features.html">Explore</a><a href="about.html">Our mission</a><a href="pricing.html">Pricing</a><a class="nav-cta" href="journal.html">Get started ↗</a></nav>
+  </header>
+  <main>
+    <section class="page-hero"><div class="wrap"><span class="eyebrow">Small is still meaningful</span><h1>Build a rhythm that’s yours.</h1><p>Habits don’t have to be impressive to matter. Pick a few tiny ways to care for yourself, and give yourself credit for trying.</p></div></section>
+    <section class="content wrap">
+      <div class="two-col">
+        <article class="panel">
+          <span class="eyebrow">A gentle check-in</span><h2 class="section-title">What would support you?</h2>
+          <p class="muted">Check off anything you tried today. Add your own ideas too—there are no streaks to keep.</p>
+          <p class="habit-date" id="habit-date"></p>
+          <div class="habit-list" id="habit-list" aria-describedby="habit-status"></div>
+          <form class="habit-add-form" id="habit-form">
+            <label class="sr-only" for="new-habit">Add a personal habit</label>
+            <input id="new-habit" type="text" maxlength="80" placeholder="Add a small thing that helps…" autocomplete="off">
+            <button class="button secondary" type="submit">Add habit</button>
+          </form>
+          <div class="habit-progress-heading"><span>Today’s small steps</span><strong id="habit-count">0 of 0</strong></div>
+          <div class="progress-track" role="progressbar" id="habit-progress" aria-label="Habits tried today" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="progress-fill"></span></div>
+          <p class="status" id="habit-status" aria-live="polite">Every small step counts.</p>
+          <button class="habit-reset" id="reset-habits" type="button">Reset today’s checkmarks</button>
+        </article>
+        <div>
+          <article class="panel"><span class="eyebrow">A kinder perspective</span><h2 class="section-title">Consistency can be flexible.</h2><p class="muted">A routine is here to support you, not measure your worth. Missing a day doesn’t erase what you’ve learned or the care you’ve already shown yourself.</p><p class="muted">Try making a habit small enough for an ordinary day. “Step outside for two minutes” can be easier to return to than “change my whole routine.”</p></article>
+          <article class="panel"><span class="eyebrow">Try this</span><h2 class="section-title">Make it easy to begin.</h2><ul class="check-list"><li>Choose one action that takes less than five minutes.</li><li>Link it to something you already do.</li><li>Notice how it felt, without grading yourself.</li><li>Adjust the plan whenever life changes.</li></ul></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><p>© 2026 Better Days. Be gentle with yourself.</p><div class="footer-links"><a href="features.html">Explore</a><a href="mood.html">Mood check-in</a><a href="index.html">Home</a></div></div></footer>
+  <script>
+    const list = document.getElementById("habit-list");
+    const progress = document.getElementById("habit-progress");
+    const fill = document.getElementById("progress-fill");
+    const status = document.getElementById("habit-status");
+    const habitCount = document.getElementById("habit-count");
+    const dateLabel = document.getElementById("habit-date");
+    const defaultHabits = [
+      { id: "water", label: "Had a glass of water" },
+      { id: "outside", label: "Stepped outside or opened a window" },
+      { id: "pause", label: "Took one intentional pause" },
+      { id: "connection", label: "Connected with someone I care about" },
+      { id: "rest", label: "Made a little room for rest" }
+    ];
+    const dailyStorageKey = "better-days-habits";
+    const customStorageKey = "better-days-custom-habits";
+    const dateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    let today = dateKey();
+    let habits = [...defaultHabits];
+    let completed = new Set();
+    dateLabel.textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+    function renderHabits() {
+      list.replaceChildren();
+      habits.forEach((habit) => {
+        const row = document.createElement("div");
+        row.className = "habit";
+        const label = document.createElement("label");
+        label.className = "habit-label";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = completed.has(habit.id);
+        checkbox.dataset.habit = habit.id;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) completed.add(habit.id);
+          else completed.delete(habit.id);
+          update();
+        });
+        const text = document.createElement("span");
+        text.textContent = habit.label;
+        label.append(checkbox, text);
+        row.append(label);
+        if (habit.custom) {
+          const remove = document.createElement("button");
+          remove.className = "remove-habit";
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.setAttribute("aria-label", `Remove habit: ${habit.label}`);
+          remove.addEventListener("click", () => removeHabit(habit.id));
+          row.append(remove);
+        }
+        list.append(row);
+      });
+    }
+
+    function update() {
+      const count = completed.size;
+      const total = habits.length;
+      habitCount.textContent = `${count} of ${total}`;
+      progress.setAttribute("aria-valuemax", String(total));
+      progress.setAttribute("aria-valuenow", String(count));
+      fill.style.width = total ? `${count / total * 100}%` : "0%";
+      try {
+        localStorage.setItem(dailyStorageKey, JSON.stringify({ date: today, done: [...completed] }));
+      } catch (error) {
+        status.textContent = "Your browser couldn’t save today’s checkmarks, but you can still use this checklist.";
+        return false;
+      }
+      status.textContent = count === 0
+        ? "Every small step counts."
+        : count === 1
+          ? "One kind thing for yourself—well done."
+          : `${count} small steps you showed up for yourself.`;
+      return true;
+    }
+
+    function saveCustomHabits() {
+      const custom = habits.filter((habit) => habit.custom).map(({ id, label }) => ({ id, label }));
+      localStorage.setItem(customStorageKey, JSON.stringify(custom));
+    }
+
+    function removeHabit(id) {
+      const habit = habits.find((item) => item.id === id);
+      if (!habit || !habit.custom) return;
+      habits = habits.filter((item) => item.id !== id);
+      try {
+        saveCustomHabits();
+        completed.delete(id);
+        renderHabits();
+        if (update()) status.textContent = "Your personal habit was removed.";
+      } catch (error) {
+        habits = [...habits, habit];
+        renderHabits();
+        status.textContent = "Your browser couldn’t update your saved habits. Please try again.";
+      }
+    }
+
+    try {
+      const savedCustom = JSON.parse(localStorage.getItem(customStorageKey) || "[]");
+      if (Array.isArray(savedCustom)) {
+        const uniqueCustom = new Map();
+        savedCustom.forEach((habit) => {
+          if (habit && typeof habit.id === "string" && habit.id.startsWith("custom-")
+            && typeof habit.label === "string" && habit.label.trim()) {
+            uniqueCustom.set(habit.id, { id: habit.id, label: habit.label.trim().slice(0, 80), custom: true });
+          }
+        });
+        habits = [...habits, ...uniqueCustom.values()];
+      }
+      const savedDaily = JSON.parse(localStorage.getItem(dailyStorageKey) || "null");
+      if (savedDaily && savedDaily.date === today && Array.isArray(savedDaily.done)) {
+        const allowed = new Set(habits.map((habit) => habit.id));
+        completed = new Set(savedDaily.done.filter((id) => typeof id === "string" && allowed.has(id)));
+      }
+    } catch (error) {
+      status.textContent = "Your browser couldn’t load saved habits. The default checklist is ready to use.";
+    }
+    renderHabits();
+    update();
+
+    document.getElementById("habit-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("new-habit");
+      const label = input.value.trim();
+      if (!label) {
+        status.textContent = "Write a small habit idea before adding it.";
+        input.focus();
+        return;
+      }
+      if (habits.some((habit) => habit.label.toLocaleLowerCase() === label.toLocaleLowerCase())) {
+        status.textContent = "That habit is already on your list.";
+        input.focus();
+        return;
+      }
+      const habit = { id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, label, custom: true };
+      habits.push(habit);
+      try {
+        saveCustomHabits();
+        input.value = "";
+        renderHabits();
+        if (update()) status.textContent = "Your personal habit was added.";
+      } catch (error) {
+        habits = habits.filter((item) => item.id !== habit.id);
+        renderHabits();
+        status.textContent = "Your browser couldn’t save that habit. Please try again.";
+      }
+    });
+
+    document.getElementById("reset-habits").addEventListener("click", () => {
+      completed.clear();
+      renderHabits();
+      if (update()) status.textContent = "Today’s checkmarks are reset. Your habit list is unchanged.";
+    });
+
+    window.addEventListener("focus", () => {
+      const currentDate = dateKey();
+      if (currentDate === today) return;
+      today = currentDate;
+      completed.clear();
+      dateLabel.textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      renderHabits();
+      if (update()) status.textContent = "A new day, a fresh start. Every small step counts.";
+    });
+  </script>
+</body>
+</html>

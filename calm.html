@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try a gentle breathing practice and simple grounding ideas for stressful moments.">
+  <title>Calm tools | Better Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">☼</span><span>Better Days<small>Find your light</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="features.html">Explore</a><a href="about.html">Our mission</a><a href="pricing.html">Pricing</a><a class="nav-cta" href="journal.html">Get started ↗</a></nav>
+  </header>
+  <main>
+    <section class="page-hero"><div class="wrap"><span class="eyebrow">Come back to now</span><h1>A breath of space.</h1><p>Choose a practice that feels comfortable. You can stop or skip anything at any time—there’s no perfect way to do this.</p></div></section>
+    <section class="content wrap">
+      <div class="two-col">
+        <article class="panel">
+          <span class="eyebrow">Paced breathing</span><h2 class="section-title">Follow a gentle rhythm.</h2>
+          <p class="muted">Breathe in and out at a comfortable pace. The circle is a guide, not a rule. If focusing on breath feels uncomfortable, stop and try the grounding practice below instead.</p>
+          <div class="breath-area"><div class="breath-orb" id="breath-orb" aria-live="polite">Ready</div></div>
+          <div class="button-row"><button class="button" id="breath-toggle" type="button" aria-pressed="false">Begin breathing</button><span class="status" id="breath-status" aria-live="polite">Take this at your own pace.</span></div>
+        </article>
+        <article class="panel">
+          <span class="eyebrow">A grounding pause</span><h2 class="section-title">Notice what’s around you.</h2>
+          <p class="muted">You don’t need to make anything feel different. Just gently bring your attention to the present.</p>
+          <ol class="step-list">
+            <li>Name five things you can see, slowly and without searching for the “right” things.</li>
+            <li>Notice four things you can feel: your feet on the floor, fabric, or the chair beneath you.</li>
+            <li>Listen for three sounds, near or far.</li>
+            <li>Notice two scents, or two sensations in your body.</li>
+            <li>Name one small thing you need next—a sip of water, a stretch, or a pause.</li>
+          </ol>
+        </article>
+      </div>
+      <section style="padding-top:34px">
+        <h2 class="section-title">A few other gentle resets</h2>
+        <div class="grid">
+          <article class="card"><span class="card-icon" aria-hidden="true">🚶</span><h3>Change your scene</h3><p>Step outside or move to another room for a minute. Notice the light, temperature, or sounds.</p></article>
+          <article class="card"><span class="card-icon" aria-hidden="true">💧</span><h3>Meet a basic need</h3><p>Try water, a snack, a comfortable layer, or a moment away from the screen.</p></article>
+          <article class="card"><span class="card-icon" aria-hidden="true">🤝</span><h3>Reach out</h3><p>Send a simple message to someone you trust. You don’t have to explain everything at once.</p></article>
+        </div>
+      </section>
+      <p class="notice" style="margin-top:26px">These exercises are general wellbeing ideas, not medical care. If distress feels intense or you’re worried about your safety, contact a trusted person or a qualified local support service.</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><p>© 2026 Better Days. Be gentle with yourself.</p><div class="footer-links"><a href="features.html">Explore</a><a href="journal.html">Journal</a><a href="index.html">Home</a></div></div></footer>
+  <script>
+    const toggle = document.getElementById("breath-toggle");
+    const orb = document.getElementById("breath-orb");
+    const status = document.getElementById("breath-status");
+    let active = false;
+    let phase = 0;
+    let timer;
+    function updatePhase() {
+      if (!active) return;
+      const inhale = phase % 2 === 0;
+      orb.textContent = inhale ? "Breathe in" : "Breathe out";
+      status.textContent = inhale ? "In, gently and comfortably…" : "Out, without forcing it…";
+      phase += 1;
+      timer = window.setTimeout(updatePhase, 4000);
+    }
+    toggle.addEventListener("click", () => {
+      active = !active;
+      toggle.setAttribute("aria-pressed", String(active));
+      orb.classList.toggle("breathing", active);
+      if (active) {
+        phase = 0;
+        toggle.textContent = "Finish breathing";
+        updatePhase();
+      } else {
+        window.clearTimeout(timer);
+        orb.textContent = "Ready";
+        toggle.textContent = "Begin breathing";
+        status.textContent = "Well done for taking that moment for yourself.";
+      }
+    });
+  </script>
+</body>
+</html>

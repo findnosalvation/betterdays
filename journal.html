@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet place to write a few honest words and reflect at your own pace.">
+  <title>Your journal | Better Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">☼</span><span>Better Days<small>Find your light</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="features.html">Explore</a><a href="about.html">Our mission</a><a href="pricing.html">Pricing</a><a class="nav-cta" href="journal.html" aria-current="page">Your journal</a></nav>
+  </header>
+  <main>
+    <section class="page-hero"><div class="wrap"><span class="eyebrow">Your page, your pace</span><h1>Let it out, let it land.</h1><p>A few honest words can be enough. Take what you need from today’s prompt, or write about whatever is on your mind.</p></div></section>
+    <section class="content wrap">
+      <div class="two-col">
+        <div>
+          <article class="panel"><span class="eyebrow">A prompt to get you started</span><h2 class="section-title" id="prompt">What’s one thing you need a little more of today?</h2><p class="muted">Use this question as a starting point, or write about whatever is on your mind. There’s no right answer.</p><button class="button secondary" id="new-prompt" type="button">Choose another prompt ↻</button></article>
+          <div class="notice" style="margin-top:16px">Your entries are saved in local storage on this browser. They aren’t uploaded to an account or synced to other devices. Avoid including details you wouldn’t want stored on this device.</div>
+        </div>
+        <div>
+          <form class="panel" id="journal-form">
+            <label class="form-label" for="journal-text">A note to yourself</label>
+            <textarea id="journal-text" maxlength="4000" placeholder="Take a breath, and write whatever comes to mind…" aria-describedby="journal-status draft-status word-count"></textarea>
+            <div class="journal-meta"><span id="word-count">0 words · 0 / 4,000 characters</span><span id="draft-status" aria-live="polite">Your draft saves on this device as you write.</span></div>
+            <div class="button-row"><button class="button" type="submit">Save today’s reflection</button><button class="button secondary" id="clear-entry" type="button">Clear text</button></div>
+            <p class="status" id="journal-status" aria-live="polite">A sentence is enough. You can always add more later.</p>
+          </form>
+        </div>
+      </div>
+      <section style="padding-top:46px">
+        <h2 class="section-title">Recent reflections</h2>
+        <div class="entry-list" id="entry-list"><p class="muted">Your saved reflections will appear here.</p></div>
+        <div class="button-row"><button class="button secondary" id="export-entries" type="button">Download my reflections</button><button class="button secondary" id="delete-entries" type="button">Delete saved reflections</button></div>
+        <p class="status" id="data-status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><p>© 2026 Better Days. Be gentle with yourself.</p><div class="footer-links"><a href="features.html">Explore</a><a href="calm.html">Calm tools</a><a href="index.html">Home</a></div></div></footer>
+  <script>
+    const prompts = [
+      "What’s one thing you need a little more of today?",
+      "When did you feel most like yourself recently?",
+      "What is something small you can let be “good enough” today?",
+      "What would you say to a friend who felt the way you do right now?",
+      "What is one thing your body might be asking for?",
+      "What moment today would you like to remember?",
+      "What can you give yourself permission not to do today?",
+      "What is one small thing that helped you get through a hard moment?"
+    ];
+    const promptNode = document.getElementById("prompt");
+    const entryField = document.getElementById("journal-text");
+    const status = document.getElementById("journal-status");
+    const list = document.getElementById("entry-list");
+    const dataStatus = document.getElementById("data-status");
+    const draftStatus = document.getElementById("draft-status");
+    const wordCount = document.getElementById("word-count");
+    const entryKey = "better-days-journal-entries";
+    const draftKey = "better-days-journal-draft";
+    let draftTimer;
+    let currentPrompt = -1;
+    function dayKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+    function readEntries() {
+      const entries = JSON.parse(localStorage.getItem(entryKey) || "[]");
+      if (!Array.isArray(entries)) throw new Error("Saved journal data is invalid.");
+      const validEntries = entries.filter((entry) => entry && typeof entry.date === "string" && typeof entry.text === "string");
+      const legacyEntry = JSON.parse(localStorage.getItem("better-days-journal") || "null");
+      if (legacyEntry && typeof legacyEntry.date === "string" && typeof legacyEntry.text === "string"
+        && !validEntries.some((entry) => entry.date === legacyEntry.date)) {
+        validEntries.push(legacyEntry);
+      }
+      return validEntries;
+    }
+    function renderEntries() {
+      list.replaceChildren();
+      const entries = readEntries().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
+      if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Your saved reflections will appear here.";
+        list.append(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        const article = document.createElement("article");
+        article.className = "entry";
+        const time = document.createElement("time");
+        time.dateTime = entry.date;
+        time.textContent = new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+        const text = document.createElement("p");
+        text.textContent = entry.text;
+        article.append(time, text);
+        list.append(article);
+      });
+    }
+    function updateWordCount() {
+      const text = entryField.value;
+      const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
+      wordCount.textContent = `${words} ${words === 1 ? "word" : "words"} · ${text.length.toLocaleString()} / 4,000 characters`;
+    }
+    function choosePrompt() {
+      let nextPrompt = Math.floor(Math.random() * prompts.length);
+      if (prompts.length > 1) {
+        while (nextPrompt === currentPrompt) nextPrompt = Math.floor(Math.random() * prompts.length);
+      }
+      currentPrompt = nextPrompt;
+      promptNode.textContent = prompts[currentPrompt];
+    }
+    function saveDraft() {
+      const draft = { date: dayKey(), text: entryField.value };
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+        draftStatus.textContent = "Draft saved on this device.";
+      } catch (error) {
+        draftStatus.textContent = "Draft couldn’t be saved. Save your reflection before leaving this page.";
+      }
+    }
+    try {
+      const today = dayKey();
+      choosePrompt();
+      const todayEntry = readEntries().find((entry) => entry.date === today);
+      const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
+      if (draft && draft.date === today && typeof draft.text === "string") {
+        entryField.value = draft.text;
+        draftStatus.textContent = "Your latest draft is ready.";
+      } else if (todayEntry) {
+        entryField.value = todayEntry.text;
+      }
+      updateWordCount();
+      renderEntries();
+    } catch (error) {
+      status.textContent = "Your browser couldn’t read saved entries. You can still write on this page.";
+      draftStatus.textContent = "Draft saving is unavailable in this browser.";
+    }
+    document.getElementById("new-prompt").addEventListener("click", () => {
+      choosePrompt();
+    });
+    entryField.addEventListener("input", () => {
+      updateWordCount();
+      draftStatus.textContent = "Saving draft…";
+      window.clearTimeout(draftTimer);
+      draftTimer = window.setTimeout(saveDraft, 400);
+    });
+    document.getElementById("clear-entry").addEventListener("click", () => {
+      entryField.value = "";
+      updateWordCount();
+      window.clearTimeout(draftTimer);
+      saveDraft();
+      status.textContent = "The text box is clear. Your saved reflection is unchanged.";
+      entryField.focus();
+    });
+    document.getElementById("export-entries").addEventListener("click", () => {
+      try {
+        const entries = readEntries().sort((a, b) => a.date.localeCompare(b.date));
+        if (!entries.length) {
+          dataStatus.textContent = "There are no saved reflections to download yet.";
+          return;
+        }
+        const content = entries.map((entry) => {
+          const date = new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+          return `${date}\n${entry.text}`;
+        }).join("\n\n---\n\n");
+        const url = URL.createObjectURL(new Blob([content], { type: "text/plain;charset=utf-8" }));
+        const download = document.createElement("a");
+        download.href = url;
+        download.download = "better-days-journal.txt";
+        download.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        dataStatus.textContent = "Your reflections were downloaded as a text file.";
+      } catch (error) {
+        dataStatus.textContent = "Your reflections couldn’t be exported. They remain saved in this browser.";
+      }
+    });
+    document.getElementById("delete-entries").addEventListener("click", () => {
+      if (!window.confirm("Delete all saved journal reflections from this browser? This cannot be undone.")) return;
+      try {
+        localStorage.removeItem(entryKey);
+        localStorage.removeItem("better-days-journal");
+        localStorage.removeItem(draftKey);
+        window.clearTimeout(draftTimer);
+        entryField.value = "";
+        updateWordCount();
+        renderEntries();
+        dataStatus.textContent = "All saved journal reflections have been deleted from this browser.";
+        status.textContent = "Your saved reflections are cleared.";
+        draftStatus.textContent = "Your draft is cleared.";
+      } catch (error) {
+        dataStatus.textContent = "Your browser couldn’t delete the saved reflections. You can remove this site’s data in browser settings.";
+      }
+    });
+    document.getElementById("journal-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      window.clearTimeout(draftTimer);
+      const text = entryField.value.trim();
+      if (!text) {
+        status.textContent = "Add a few words first—anything at all is okay.";
+        entryField.focus();
+        return;
+      }
+      try {
+        const entries = readEntries().filter((entry) => entry.date !== dayKey());
+        entries.push({ date: dayKey(), text });
+        localStorage.setItem(entryKey, JSON.stringify(entries.slice(-90)));
+        localStorage.setItem("better-days-journal", JSON.stringify({ text, date: dayKey() }));
+        localStorage.removeItem(draftKey);
+        status.textContent = "Your reflection is saved in this browser.";
+        draftStatus.textContent = "Saved for today.";
+        renderEntries();
+      } catch (error) {
+        status.textContent = "Your browser couldn’t save this entry. You can keep writing while this page stays open.";
+        saveDraft();
+      }
+    });
+  </script>
+</body>
+</html>

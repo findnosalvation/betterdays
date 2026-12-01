@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a gentle mood check-in and look back at recent feelings without judgment.">
+  <title>Mood check-in | Better Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"><link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">☼</span><span>Better Days<small>Find your light</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="features.html">Explore</a><a href="about.html">Our mission</a><a href="pricing.html">Pricing</a><a class="nav-cta" href="journal.html">Get started ↗</a></nav>
+  </header>
+  <main>
+    <section class="page-hero"><div class="wrap"><span class="eyebrow">No judgment, just noticing</span><h1>How are you, really?</h1><p>There’s no good or bad answer. A check-in is simply a way to pause and notice what’s true for you in this moment.</p></div></section>
+    <section class="content wrap">
+      <div class="two-col">
+        <form class="panel" id="mood-form">
+          <fieldset class="mood-fieldset" id="mood-options">
+            <legend class="form-label">Choose the feeling closest to yours</legend>
+          <div class="mood-options" role="group">
+            <button class="mood-button" type="button" data-mood="Calm" aria-pressed="false"><span aria-hidden="true">😌</span>Calm</button>
+            <button class="mood-button" type="button" data-mood="Okay" aria-pressed="false"><span aria-hidden="true">🙂</span>Okay</button>
+            <button class="mood-button" type="button" data-mood="Low" aria-pressed="false"><span aria-hidden="true">🌧️</span>Low</button>
+            <button class="mood-button" type="button" data-mood="Anxious" aria-pressed="false"><span aria-hidden="true">🫧</span>Anxious</button>
+            <button class="mood-button" type="button" data-mood="Energized" aria-pressed="false"><span aria-hidden="true">✨</span>Bright</button>
+          </div>
+          </fieldset>
+          <label class="form-label" for="mood-note">Anything you’d like to remember? <span class="muted">(optional)</span></label>
+          <input type="text" id="mood-note" maxlength="160" placeholder="A small note to yourself">
+          <div class="button-row"><button class="button" type="submit">Save check-in</button><a class="button secondary" href="calm.html">Try a calming exercise</a></div>
+          <p class="status" id="mood-status" aria-live="polite">All feelings are welcome here.</p>
+        </form>
+        <article class="panel">
+          <span class="eyebrow">A gentle reminder</span><h2 class="section-title">Feelings can just be feelings.</h2>
+          <p class="muted">You don’t need to explain or fix what you notice. If it helps, ask yourself:</p>
+          <ul class="check-list"><li>What might this feeling be asking for?</li><li>Is there one small thing that could support me?</li><li>Would I offer myself the same kindness I’d offer someone I love?</li></ul>
+          <div class="notice">Your check-ins are stored in this browser on this device. They aren’t a diagnosis or a measure of how you’re doing.</div>
+        </article>
+      </div>
+      <section style="padding-top:44px">
+        <h2 class="section-title">Your recent check-ins</h2>
+        <div class="panel"><div class="history-bars" id="mood-history"><p class="muted">Your recent check-ins will appear here.</p></div></div>
+        <div class="button-row"><button class="button secondary" id="clear-history" type="button">Delete check-in history</button></div>
+        <p class="status" id="history-status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><p>© 2026 Better Days. Be gentle with yourself.</p><div class="footer-links"><a href="features.html">Explore</a><a href="journal.html">Journal</a><a href="index.html">Home</a></div></div></footer>
+  <script>
+    const buttons = [...document.querySelectorAll("[data-mood]")];
+    const note = document.getElementById("mood-note");
+    const status = document.getElementById("mood-status");
+    const history = document.getElementById("mood-history");
+    const historyStatus = document.getElementById("history-status");
+    const key = "better-days-mood-history";
+    const oldKey = "better-days-mood";
+    let selectedMood = "";
+    function dayKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+    function readHistory() {
+      const entries = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(entries)) throw new Error("Saved mood data is invalid.");
+      return entries.filter((entry) => entry && typeof entry.date === "string" && typeof entry.mood === "string");
+    }
+    function renderHistory() {
+      history.replaceChildren();
+      const entries = readHistory().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
+      if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Your recent check-ins will appear here.";
+        history.append(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "history-row";
+        const date = document.createElement("span");
+        date.textContent = new Date(`${entry.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        const bar = document.createElement("div");
+        bar.className = "history-bar";
+        const fill = document.createElement("span");
+        fill.style.width = "100%";
+        bar.append(fill);
+        const label = document.createElement("span");
+        label.textContent = entry.mood;
+        row.append(date, bar, label);
+        history.append(row);
+        if (entry.note) {
+          const noteRow = document.createElement("div");
+          noteRow.className = "muted";
+          noteRow.style.cssText = "grid-column:1/-1;font-size:11px;margin:-5px 0 5px 95px";
+          noteRow.textContent = entry.note;
+          history.append(noteRow);
+        }
+      });
+    }
+    try {
+      const entries = readHistory();
+      const current = entries.find((entry) => entry.date === dayKey());
+      const legacy = JSON.parse(localStorage.getItem(oldKey) || "null");
+      const mood = current?.mood || (legacy?.date === dayKey() ? legacy.mood : "");
+      if (mood) {
+        selectedMood = mood;
+        buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mood === mood)));
+        if (current?.note) note.value = current.note;
+      }
+      renderHistory();
+    } catch (error) {
+      status.textContent = "Your browser couldn’t read saved check-ins, but you can still add one.";
+    }
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      selectedMood = button.dataset.mood;
+      buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+    }));
+    document.getElementById("mood-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!selectedMood) {
+        status.textContent = "Choose the feeling closest to yours first.";
+        buttons[0].focus();
+        return;
+      }
+      try {
+        const entries = readHistory().filter((entry) => entry.date !== dayKey());
+        entries.push({ date: dayKey(), mood: selectedMood, note: note.value.trim() });
+        localStorage.setItem(key, JSON.stringify(entries.slice(-90)));
+        localStorage.setItem(oldKey, JSON.stringify({ mood: selectedMood, date: dayKey() }));
+        status.textContent = `Your ${selectedMood.toLowerCase()} check-in is saved. Thanks for taking a moment.`;
+        renderHistory();
+      } catch (error) {
+        status.textContent = "Your browser couldn’t save this check-in. You can still take a moment for yourself.";
+      }
+    });
+    document.getElementById("clear-history").addEventListener("click", () => {
+      if (!window.confirm("Delete all saved mood check-ins from this browser? This cannot be undone.")) return;
+      try {
+        localStorage.removeItem(key);
+        localStorage.removeItem(oldKey);
+        selectedMood = "";
+        note.value = "";
+        buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+        renderHistory();
+        historyStatus.textContent = "Your saved mood check-ins have been deleted from this browser.";
+        status.textContent = "Your mood history is cleared.";
+      } catch (error) {
+        historyStatus.textContent = "Your browser couldn’t delete the saved check-ins. You can remove this site’s data in browser settings.";
+      }
+    });
+  </script>
+</body>
+</html>
