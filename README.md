@@ -27,3 +27,6 @@ Then visit <http://localhost:8000>.
 Journal entries, mood check-ins, habits, and personal plans are stored in the browser's local storage on the current device. They are not uploaded or synced. Anyone with access to the same browser profile may be able to access this data; clearing browser site data removes it. Avoid entering information you would not want saved on this device.
 
 Better Days provides general wellbeing and reflection tools. It is not therapy, medical advice, or a crisis service.
+
+## Supabase
+https://findnosalvation.github.io/betterdays/
