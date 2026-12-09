@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a personal plan with small things that may help on a harder day.">
+  <title>My personal plan | Better Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="language.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">☼</span><span>Better Days<small data-i18n="find_your_light">Find your light</small></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="features.html" data-i18n="explore">Explore</a><a href="about.html" data-i18n="our_mission">Our mission</a><a href="pricing.html" data-i18n="pricing">Pricing</a><a class="nav-cta" href="journal.html" data-i18n="get_started">Get started ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">A little support, in your own words</span>
+        <h1>Make a plan for harder days.</h1>
+        <p>When things feel like a lot, it can help to have a few ideas ready. Build a simple plan now, at your own pace, and come back to it whenever you want.</p>
+      </div>
+    </section>
+    <section class="content wrap">
+      <div class="notice privacy-note">This plan is saved only in this browser on this device. It is not monitored, sent to anyone, or a crisis service. Anyone with access to this browser profile may be able to read it. Leave out details you would rather not store here.</div>
+      <form class="panel plan-form" id="plan-form">
+        <div class="plan-summary">
+          <span class="eyebrow">Better Days · My personal plan</span>
+          <h2 class="section-title">A few things I can turn to</h2>
+          <p class="muted" id="print-date"></p>
+        </div>
+        <div class="plan-field">
+          <label for="early-signs">How I might notice I’m having a harder day</label>
+          <p>For example: feeling tense, wanting to withdraw, or having trouble focusing. It’s okay to leave this blank.</p>
+          <textarea id="early-signs" name="earlySigns" maxlength="800" placeholder="I might notice…"></textarea>
+        </div>
+        <div class="plan-field">
+          <label for="helpful-things">Small things that may help me feel steadier</label>
+          <p>Think of simple, accessible options that usually feel okay for you.</p>
+          <textarea id="helpful-things" name="helpfulThings" maxlength="1000" placeholder="A change of scene, a snack, a familiar song…"></textarea>
+        </div>
+        <div class="plan-field">
+          <label for="people">People or places I can reach out to</label>
+          <p>You can write a name, a trusted person, a community space, or a local support service.</p>
+          <textarea id="people" name="people" maxlength="800" placeholder="Someone I trust is…"></textarea>
+        </div>
+        <div class="plan-field">
+          <label for="next-step">One small next step</label>
+          <p>Something manageable for today—not a whole list.</p>
+          <textarea id="next-step" name="nextStep" maxlength="500" placeholder="The next small thing I can try is…"></textarea>
+        </div>
+        <div class="plan-field">
+          <label for="reminder">Something kind I want to remember</label>
+          <p>A reminder you’d want to hear from someone who cares about you.</p>
+          <textarea id="reminder" name="reminder" maxlength="500" placeholder="I can take this one moment at a time…"></textarea>
+        </div>
+        <div class="plan-actions">
+          <button class="button" type="submit">Save my plan</button>
+          <button class="button secondary" id="print-plan" type="button">Print a copy</button>
+          <button class="button secondary" id="clear-plan" type="button">Clear saved plan</button>
+          <p class="status" id="plan-status" aria-live="polite">You can fill in as much or as little as you like.</p>
+        </div>
+      </form>
+      <p class="notice" style="margin-top:20px">If you may be in immediate danger or need urgent help, contact local emergency services or a trusted person who can support you now. This website is not monitored and can’t provide crisis care.</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><p>© 2026 Better Days. Be gentle with yourself.</p><div class="footer-links"><a href="features.html" data-i18n="explore">Explore</a><a href="calm.html" data-i18n="calm">Calm tools</a><a href="index.html" data-i18n="home">Home</a></div></div></footer>
+  <script>
+    const form = document.getElementById("plan-form");
+    const status = document.getElementById("plan-status");
+    const storageKey = "better-days-personal-plan";
+    const fields = [...form.querySelectorAll("textarea")];
+    document.getElementById("print-date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && typeof saved === "object") {
+        fields.forEach((field) => {
+          if (typeof saved[field.name] === "string") field.value = saved[field.name];
+        });
+        if (fields.some((field) => field.value)) status.textContent = "Your saved plan is ready to review or update.";
+      }
+    } catch (error) {
+      status.textContent = "Your browser couldn’t load a saved plan. You can still write one and print it.";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const plan = Object.fromEntries(fields.map((field) => [field.name, field.value.trim()]));
+      if (!Object.values(plan).some(Boolean)) {
+        status.textContent = "Add at least one idea before saving your plan.";
+        fields[0].focus();
+        return;
+      }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(plan));
+        status.textContent = "Your plan is saved in this browser.";
+      } catch (error) {
+        status.textContent = "Your browser couldn’t save this plan. You can still print a copy.";
+      }
+    });
+
+    document.getElementById("print-plan").addEventListener("click", () => window.print());
+    document.getElementById("clear-plan").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(storageKey);
+        form.reset();
+        status.textContent = "Your saved plan has been cleared from this browser.";
+      } catch (error) {
+        status.textContent = "Your browser couldn’t clear saved data. You can remove it in your browser settings.";
+      }
+    });
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

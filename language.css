@@ -1,0 +1,75 @@
+/* Shared language switcher */
+.language-switcher {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #dfe3f3;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 8px 24px rgba(57, 75, 189, .16);
+}
+.language-switcher button {
+  min-width: 43px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #626b91;
+  font: 700 11px/34px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+.language-switcher button.active {
+  background: #586bed;
+  color: #fff;
+}
+.language-switcher button:focus-visible {
+  outline: 3px solid #8794ff;
+  outline-offset: 2px;
+}
+
+.language-dialog-open { overflow: hidden; }
+.language-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(32, 38, 87, .48);
+  backdrop-filter: blur(8px);
+}
+.language-dialog {
+  width: min(440px, 100%);
+  padding: 34px;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(32, 38, 87, .28);
+  text-align: center;
+}
+.language-dialog-mark { display: block; margin-bottom: 10px; color: #586bed; font-size: 36px; }
+.language-dialog h2 { margin: 0 0 8px; font: 400 30px/1.15 "DM Serif Display", Georgia, serif; }
+.language-dialog p { margin: 0 0 22px; color: #656b91; }
+.language-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.language-options button {
+  min-height: 52px;
+  border: 1px solid #dfe3f3;
+  border-radius: 14px;
+  background: #f8f9ff;
+  color: #202657;
+  font-weight: 700;
+  cursor: pointer;
+}
+.language-options button:hover, .language-options button:focus-visible {
+  border-color: #586bed;
+  background: #eef1ff;
+  outline: none;
+}
+@media (max-width: 480px) {
+  .language-dialog { padding: 28px 20px 20px; }
+  .language-options { grid-template-columns: 1fr; }
+}
